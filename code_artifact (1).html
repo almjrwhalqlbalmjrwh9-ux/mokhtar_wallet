@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محفظتي - مختار النواري</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#D81B60" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="محفظتي" />
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23D81B60'/%3E%3Ccircle cx='39' cy='57' r='23' fill='%23EC407A'/%3E%3Ccircle cx='52' cy='36' r='20' fill='%23FFD600'/%3E%3Ccircle cx='63' cy='63' r='20' fill='%23F48FB1'/%3E%3Ccircle cx='78' cy='36' r='6.5' fill='%23FFD600'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23D81B60'/%3E%3Ccircle cx='39' cy='57' r='23' fill='%23EC407A'/%3E%3Ccircle cx='52' cy='36' r='20' fill='%23FFD600'/%3E%3Ccircle cx='63' cy='63' r='20' fill='%23F48FB1'/%3E%3Ccircle cx='78' cy='36' r='6.5' fill='%23FFD600'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Google Fonts: Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#D81B60',
+              dark: '#AD1457',
+              light: '#EC407A',
+              accent: '#F48FB1',
+              soft: '#FCE4EC',
+            },
+            gold: {
+              DEFAULT: '#FFD600',
+              soft: '#FFF9C4',
+            },
+            surface: '#FFF5F8',
+          },
+          boxShadow: {
+            card: '0 12px 30px -10px rgba(216, 27, 96, 0.35)',
+            soft: '0 4px 18px rgba(216, 27, 96, 0.06)',
+            nav: '0 -4px 20px rgba(216, 27, 96, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #FCE4EC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes toastIn {
+      0% { transform: translate(-50%, -20px); opacity: 0; }
+      100% { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    .animate-toast { animation: toastIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start text-slate-800">
+
+  <!-- Mobile-First App Shell -->
+  <div id="app" class="relative w-full max-w-md min-h-screen bg-surface shadow-2xl overflow-x-hidden flex flex-col pb-24">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium animate-toast max-w-[90vw]">
+      <span id="toast-icon" class="w-5 h-5 rounded-full flex items-center justify-center bg-emerald-500 text-white shrink-0">✓</span>
+      <span id="toast-text">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md px-5 pt-4 pb-3 flex items-center justify-between border-b border-pink-200/50">
+      <div class="flex items-center gap-3">
+        <!-- Custom SVG Logo (Three overlapping circles + golden dot) -->
+        <div class="w-11 h-11 rounded-2xl bg-brand shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+          <svg viewBox="0 0 100 100" class="w-9 h-9" aria-label="شعار محفظتي">
+            <circle cx="39" cy="57" r="23" fill="#EC407A" />
+            <circle cx="52" cy="36" r="20" fill="#FFD600" />
+            <circle cx="63" cy="63" r="20" fill="#F48FB1" />
+            <circle cx="78" cy="36" r="6.5" fill="#FFD600" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 leading-tight">مرحباً،</p>
+          <h1 class="text-base font-extrabold text-brand leading-tight">مختار النواري</h1>
+          <p class="text-[10px] font-semibold text-brand-light leading-tight">محفظتي الإلكترونية</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('qr')" title="رمز QR" class="w-10 h-10 rounded-xl bg-white shadow-sm border border-pink-100 flex items-center justify-center text-brand hover:bg-brand hover:text-white transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75z" />
+          </svg>
+        </button>
+        <button onclick="openInstallFlow()" title="تثبيت التطبيق" class="relative w-10 h-10 rounded-xl bg-white shadow-sm border border-pink-100 flex items-center justify-center text-brand hover:bg-pink-50 transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-gold ring-2 ring-white"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="flex-1 px-5 pt-4 space-y-6">
+
+      <!-- TAB 1: HOME (الرئيسية) -->
+      <section id="view-home" class="space-y-6 animate-fade-in">
+        <!-- Balance Card -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand via-brand-dark to-brand text-white p-5 shadow-card">
+          <!-- Decorative Circles -->
+          <div class="pointer-events-none absolute -top-12 -left-10 w-36 h-36 rounded-full bg-gold/25"></div>
+          <div class="pointer-events-none absolute -bottom-14 -right-8 w-40 h-40 rounded-full bg-brand-accent/30"></div>
+          <div class="pointer-events-none absolute top-10 left-12 w-5 h-5 rounded-full bg-gold/80"></div>
+
+          <div class="relative z-10 flex flex-col gap-4">
+            <!-- Currency Switcher & Privacy Toggle -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center bg-white/15 backdrop-blur-sm p-1 rounded-xl gap-1">
+                <button onclick="switchCurrency('YER')" id="curr-YER" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-gold text-brand shadow-sm">يمني</button>
+                <button onclick="switchCurrency('SAR')" id="curr-SAR" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">سعودي</button>
+                <button onclick="switchCurrency('USD')" id="curr-USD" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white">دولار</button>
+              </div>
+              <button onclick="togglePrivacy()" title="إخفاء أو إظهار الرصيد" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition active:scale-95">
+                <svg id="eye-icon" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Live Converted Balance -->
+            <div>
+              <p class="text-xs text-white/80 font-medium mb-1">الرصيد المتاح</p>
+              <div class="flex items-baseline gap-2">
+                <span id="balance-amount" class="text-3xl font-extrabold tracking-tight tabular-nums">450,000</span>
+                <span id="balance-currency" class="text-sm font-bold text-gold">ر.ي</span>
+              </div>
+            </div>
+
+            <!-- Account Number & Copy -->
+            <div class="pt-3 border-t border-white/20 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs text-white/90">
+                <span class="opacity-75">رقم الحساب:</span>
+                <span class="font-bold tracking-wider tabular-nums" dir="ltr">773 564 777</span>
+              </div>
+              <button onclick="copyAccountNumber()" class="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5" />
+                </svg>
+                <span>نسخ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Grid -->
+        <div>
+          <h2 class="text-base font-extrabold text-slate-800 mb-3">الخدمات السريعة</h2>
+          <div class="grid grid-cols-3 gap-3">
+            <button onclick="openModal('send')" class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex flex-col items-center gap-2 hover:border-brand/40 hover:-translate-y-0.5 transition active:scale-95">
+              <div class="w-12 h-12 rounded-2xl bg-brand/10 text-brand flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-slate-700">إرسال أموال</span>
+            </button>
+
+            <button onclick="openModal('bill')" class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex flex-col items-center gap-2 hover:border-gold hover:-translate-y-0.5 transition active:scale-95">
+              <div class="w-12 h-12 rounded-2xl bg-gold-soft text-amber-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185z" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-slate-700">سداد فواتير</span>
+            </button>
+
+            <button onclick="openModal('deposit')" class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex flex-col items-center gap-2 hover:border-emerald-300 hover:-translate-y-0.5 transition active:scale-95">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-slate-700">إيداع</span>
+            </button>
+
+            <button onclick="openModal('withdraw')" class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex flex-col items-center gap-2 hover:border-rose-300 hover:-translate-y-0.5 transition active:scale-95">
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-slate-700">سحب نقدي</span>
+            </button>
+
+            <button onclick="openModal('qr')" class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex flex-col items-center gap-2 hover:border-brand/40 hover:-translate-y-0.5 transition active:scale-95">
+              <div class="w-12 h-12 rounded-2xl bg-brand-soft text-brand-light flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-slate-700">رمز QR</span>
+            </button>
+
+            <button onclick="switchTab('transactions')" class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex flex-col items-center gap-2 hover:border-brand/40 hover:-translate-y-0.5 transition active:scale-95">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-slate-700">السجل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Promo Banner -->
+        <div class="rounded-2xl bg-gradient-to-l from-gold/25 via-brand-soft to-white border border-pink-200 p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-extrabold text-brand">تحويلات فورية بدون رسوم</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">حوّل إلى أي حساب خلال ثوانٍ وبأمان تام.</p>
+          </div>
+          <button onclick="openModal('send')" class="shrink-0 bg-brand text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm hover:bg-brand-dark transition active:scale-95">حوّل الآن</button>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-extrabold text-slate-800">آخر العمليات</h2>
+            <button onclick="switchTab('transactions')" class="text-xs font-bold text-brand hover:underline">عرض الكل</button>
+          </div>
+          <div id="home-transactions" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HISTORY (السجل) -->
+      <section id="view-transactions" class="hidden space-y-4 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-brand">سجل العمليات</h2>
+          <span id="tx-count" class="text-xs font-bold bg-brand/10 text-brand px-2.5 py-1 rounded-full">0 عملية</span>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setFilter('all')" data-filter="all" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-brand text-white shadow-sm">الكل</button>
+          <button onclick="setFilter('send')" data-filter="send" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 border border-pink-100">تحويلات</button>
+          <button onclick="setFilter('deposit')" data-filter="deposit" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 border border-pink-100">إيداعات</button>
+          <button onclick="setFilter('bill')" data-filter="bill" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 border border-pink-100">فواتير</button>
+          <button onclick="setFilter('withdraw')" data-filter="withdraw" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 border border-pink-100">سحوبات</button>
+        </div>
+
+        <div id="all-transactions" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: SERVICES (الخدمات) -->
+      <section id="view-services" class="hidden space-y-5 animate-fade-in">
+        <h2 class="text-lg font-extrabold text-brand">جميع الخدمات</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openModal('bill', 'شحن رصيد يمن موبايل')" class="bg-white p-4 rounded-2xl shadow-soft border border-pink-100 text-right space-y-2 hover:border-brand/40 transition active:scale-95">
+            <div class="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center font-extrabold">📱</div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">شحن رصيد</p>
+              <p class="text-[11px] text-slate-500">باقات وشحن فوري</p>
+            </div>
+          </button>
+          <button onclick="openModal('bill', 'فاتورة الإنترنت ADSL')" class="bg-white p-4 rounded-2xl shadow-soft border border-pink-100 text-right space-y-2 hover:border-brand/40 transition active:scale-95">
+            <div class="w-10 h-10 rounded-xl bg-gold-soft text-amber-600 flex items-center justify-center font-extrabold">🌐</div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">الإنترنت</p>
+              <p class="text-[11px] text-slate-500">سداد فواتير النت</p>
+            </div>
+          </button>
+          <button onclick="openModal('bill', 'فاتورة الكهرباء')" class="bg-white p-4 rounded-2xl shadow-soft border border-pink-100 text-right space-y-2 hover:border-gold transition active:scale-95">
+            <div class="w-10 h-10 rounded-xl bg-gold-soft text-amber-600 flex items-center justify-center font-extrabold">⚡</div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">الكهرباء</p>
+              <p class="text-[11px] text-slate-500">دفع الفواتير الشهرية</p>
+            </div>
+          </button>
+          <button onclick="openModal('bill', 'فاتورة المياه')" class="bg-white p-4 rounded-2xl shadow-soft border border-pink-100 text-right space-y-2 hover:border-sky-300 transition active:scale-95">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-extrabold">💧</div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">المياه</p>
+              <p class="text-[11px] text-slate-500">سداد رسوم المياه</p>
+            </div>
+          </button>
+          <button onclick="openModal('send')" class="bg-white p-4 rounded-2xl shadow-soft border border-pink-100 text-right space-y-2 hover:border-brand/40 transition active:scale-95">
+            <div class="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-extrabold">🔁</div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">تحويل لمحفظة</p>
+              <p class="text-[11px] text-slate-500">تحويل فوري برقم الحساب</p>
+            </div>
+          </button>
+          <button onclick="openModal('qr')" class="bg-white p-4 rounded-2xl shadow-soft border border-pink-100 text-right space-y-2 hover:border-gold transition active:scale-95">
+            <div class="w-10 h-10 rounded-xl bg-gold-soft text-amber-600 flex items-center justify-center font-extrabold">📷</div>
+            <div>
+              <p class="text-sm font-bold text-slate-800">استلام عبر QR</p>
+              <p class="text-[11px] text-slate-500">مشاركة رمز محفظتك</p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILE (حسابي) -->
+      <section id="view-profile" class="hidden space-y-5 animate-fade-in">
+        <div class="bg-white rounded-3xl p-5 shadow-soft border border-pink-100 flex flex-col items-center text-center gap-3">
+          <div class="w-20 h-20 rounded-3xl bg-brand text-white flex items-center justify-center text-3xl font-extrabold shadow-card border-4 border-gold">م</div>
+          <div>
+            <h2 class="text-xl font-extrabold text-brand">مختار النواري</h2>
+            <p class="text-xs font-medium text-slate-500 mt-0.5">حساب شخصي موثّق ✓</p>
+          </div>
+          <div class="flex items-center gap-2 bg-surface px-4 py-2 rounded-xl text-xs font-bold text-slate-700" dir="ltr">
+            <span>773 564 777</span>
+            <button onclick="copyAccountNumber()" class="text-brand hover:underline mr-2">نسخ</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-soft border border-pink-100 divide-y divide-pink-50">
+          <button onclick="openInstallFlow()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-pink-50 transition">
+            <span class="flex items-center gap-2 text-sm font-bold text-brand">
+              <span>📲</span>
+              <span>تثبيت التطبيق على الهاتف (PWA)</span>
+            </span>
+            <span class="text-xs font-bold bg-gold text-brand px-2.5 py-1 rounded-full">تثبيت</span>
+          </button>
+          <button onclick="openModal('qr')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+            <span class="text-sm font-bold text-slate-700">رمز QR الخاص بحسابي</span>
+            <span class="text-slate-400">←</span>
+          </button>
+          <button onclick="togglePrivacy()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+            <span class="text-sm font-bold text-slate-700">إخفاء / إظهار الرصيد</span>
+            <span class="text-slate-400">←</span>
+          </button>
+          <button onclick="resetDemoData()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-rose-50 transition">
+            <span class="text-sm font-bold text-rose-600">إعادة تعيين البيانات التجريبية</span>
+            <span class="text-rose-400">↺</span>
+          </button>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400">محفظتي - مختار النواري • حساب 773 564 777</p>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-pink-200/60 shadow-nav z-40 px-3 py-2 flex items-center justify-around">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-brand transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>
+        <span class="text-[11px] font-bold">الرئيسية</span>
+      </button>
+
+      <button onclick="switchTab('transactions')" data-tab="transactions" class="nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-slate-400 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+        </svg>
+        <span class="text-[11px] font-bold">السجل</span>
+      </button>
+
+      <button onclick="switchTab('services')" data-tab="services" class="nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-slate-400 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+        <span class="text-[11px] font-bold">الخدمات</span>
+      </button>
+
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-slate-400 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        </svg>
+        <span class="text-[11px] font-bold">حسابي</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet Modal Overlay -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center" onclick="handleOverlayClick(event)">
+      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-4 border-b border-pink-100">
+          <h3 id="modal-title" class="text-lg font-extrabold text-brand">تحويل أموال</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">✕</button>
+        </div>
+        <div id="modal-body" class="pt-4"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= STATE & CURRENCY RATES =================
+    const STORAGE_KEY = 'mokhtar_nawari_wallet_v2';
+    const ACCOUNT_NUMBER = '773 564 777';
+
+    // Conversion rates relative to YER (base currency)
+    const RATES_FROM_YER = {
+      YER: 1,
+      SAR: 1 / 140,   // 1 SAR ≈ 140 YER
+      USD: 1 / 530    // 1 USD ≈ 530 YER
+    };
+
+    const CURRENCIES = {
+      YER: { code: 'YER', label: 'يمني', symbol: 'ر.ي' },
+      SAR: { code: 'SAR', label: 'سعودي', symbol: 'ر.س' },
+      USD: { code: 'USD', label: 'دولار', symbol: '$' }
+    };
+
+    const DEFAULT_STATE = {
+      currency: 'YER',
+      hideBalance: false,
+      baseBalanceYER: 450000,
+      transactions: [
+        { id: 'tx-1', type: 'deposit', title: 'إيداع نقدي - وكيل خمر', subtitle: 'تم الإيداع بنجاح', amount: 150000, currency: 'YER', date: 'اليوم، 04:20 م', isIncoming: true },
+        { id: 'tx-2', type: 'send', title: 'تحويل إلى أحمد العلي', subtitle: 'حساب: 771 204 331', amount: 35000, currency: 'YER', date: 'اليوم، 11:05 ص', isIncoming: false },
+        { id: 'tx-3', type: 'bill', title: 'سداد فاتورة الإنترنت', subtitle: 'يمن نت ADSL', amount: 6500, currency: 'YER', date: 'أمس، 08:40 م', isIncoming: false },
+        { id: 'tx-4', type: 'withdraw', title: 'سحب نقدي عبر وكيل', subtitle: 'نقطة خدمة النواري', amount: 25000, currency: 'YER', date: '24 ديسمبر، 02:15 م', isIncoming: false }
+      ]
+    };
+
+    let state = loadState();
+    let currentFilter = 'all';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast('تمت إعادة تعيين البيانات التجريبية بنجاح');
+    }
+
+    // ================= HELPERS =================
+    function formatNumber(num) {
+      return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function convertToYER(amount, currency) {
+      return amount / (RATES_FROM_YER[currency] || 1);
+    }
+
+    function getTxMeta(type) {
+      switch (type) {
+        case 'send': return { bg: 'bg-brand/10', text: 'text-brand', icon: '↗' };
+        case 'bill': return { bg: 'bg-gold-soft', text: 'text-amber-600', icon: '🧾' };
+        case 'deposit': return { bg: 'bg-emerald-50', text: 'text-emerald-600', icon: '↙' };
+        case 'withdraw': return { bg: 'bg-rose-50', text: 'text-rose-600', icon: '↓' };
+        default: return { bg: 'bg-slate-100', text: 'text-slate-600', icon: '•' };
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      const toastIcon = document.getElementById('toast-icon');
+      toastText.textContent = message;
+      toastIcon.className = 'w-5 h-5 rounded-full flex items-center justify-center text-white shrink-0 text-xs font-bold ';
+      if (type === 'error') {
+        toastIcon.className += 'bg-rose-500';
+        toastIcon.textContent = '!';
+      } else if (type === 'info') {
+        toastIcon.className += 'bg-brand';
+        toastIcon.textContent = 'i';
+      } else {
+        toastIcon.className += 'bg-emerald-500';
+        toastIcon.textContent = '✓';
+      }
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    // ================= BALANCE & ACTIONS =================
+    function switchCurrency(code) {
+      if (!CURRENCIES[code]) return;
+      state.currency = code;
+      saveState();
+      renderBalance();
+    }
+
+    function togglePrivacy() {
+      state.hideBalance = !state.hideBalance;
+      saveState();
+      renderBalance();
+    }
+
+    function copyAccountNumber() {
+      const raw = ACCOUNT_NUMBER.replace(/\s+/g, '');
+      const temp = document.createElement('textarea');
+      temp.value = raw;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رقم الحساب: ' + raw);
+      } catch (e) {
+        showToast('رقم الحساب: ' + raw, 'info');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function renderBalance() {
+      const curr = CURRENCIES[state.currency];
+      const converted = state.baseBalanceYER * RATES_FROM_YER[state.currency];
+      const amtEl = document.getElementById('balance-amount');
+      const currEl = document.getElementById('balance-currency');
+      const eyeEl = document.getElementById('eye-icon');
+
+      if (state.hideBalance) {
+        amtEl.textContent = '••••••';
+        eyeEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>';
+      } else {
+        amtEl.textContent = formatNumber(converted);
+        eyeEl.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>';
+      }
+      currEl.textContent = curr.symbol;
+
+      ['YER', 'SAR', 'USD'].forEach(code => {
+        const btn = document.getElementById('curr-' + code);
+        if (!btn) return;
+        btn.className = code === state.currency
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-gold text-brand shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-white/85 hover:text-white';
+      });
+    }
+
+    // ================= TRANSACTIONS =================
+    function buildTxItem(tx) {
+      const meta = getTxMeta(tx.type);
+      const currSym = CURRENCIES[tx.currency]?.symbol || tx.currency;
+      const sign = tx.isIncoming ? '+' : '-';
+      const amountColor = tx.isIncoming ? 'text-emerald-600' : 'text-slate-800';
+      return `
+        <div class="bg-white rounded-2xl p-3.5 shadow-soft border border-pink-100 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl ${meta.bg} ${meta.text} flex items-center justify-center text-lg font-bold shrink-0">${meta.icon}</div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-800 truncate">${tx.title}</p>
+              <p class="text-[11px] text-slate-500 truncate">${tx.subtitle} • ${tx.date}</p>
+            </div>
+          </div>
+          <div class="text-left shrink-0">
+            <p class="text-sm font-extrabold ${amountColor} tabular-nums" dir="ltr">${sign} ${formatNumber(tx.amount)}</p>
+            <p class="text-[10px] font-bold text-slate-400">${currSym}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTransactions() {
+      document.getElementById('home-transactions').innerHTML = state.transactions.slice(0, 4).map(buildTxItem).join('');
+      const filtered = currentFilter === 'all' ? state.transactions : state.transactions.filter(t => t.type === currentFilter);
+      document.getElementById('tx-count').textContent = `${filtered.length} عملية`;
+      document.getElementById('all-transactions').innerHTML = filtered.length === 0
+        ? `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-dashed border-pink-200">لا توجد عمليات ضمن هذا التصنيف</div>`
+        : filtered.map(buildTxItem).join('');
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.className = btn.dataset.filter === filter
+          ? 'filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-brand text-white shadow-sm'
+          : 'filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-slate-600 border border-pink-100';
+      });
+      renderTransactions();
+    }
+
+    function switchTab(tab) {
+      ['home', 'transactions', 'services', 'profile'].forEach(name => {
+        document.getElementById('view-' + name).classList.toggle('hidden', name !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-brand transition'
+          : 'nav-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-2xl text-slate-400 transition';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ================= MODALS =================
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function handleOverlayClick(e) {
+      if (e.target.id === 'modal-overlay') closeModal();
+    }
+
+    function openModal(type, prefill = '') {
+      const overlay = document.getElementById('modal-overlay');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+
+      if (type === 'qr') {
+        title.textContent = 'رمز QR الخاص بحسابي';
+        body.innerHTML = `
+          <div class="flex flex-col items-center text-center space-y-4 py-2">
+            <div class="p-4 bg-white rounded-3xl border-2 border-dashed border-brand/30 shadow-sm">
+              <svg class="w-48 h-48" viewBox="0 0 120 120" fill="none">
+                <rect width="120" height="120" rx="12" fill="#FFF5F8"/>
+                <rect x="10" y="10" width="32" height="32" rx="6" stroke="#D81B60" stroke-width="5"/>
+                <rect x="19" y="19" width="14" height="14" rx="2" fill="#D81B60"/>
+                <rect x="78" y="10" width="32" height="32" rx="6" stroke="#D81B60" stroke-width="5"/>
+                <rect x="87" y="19" width="14" height="14" rx="2" fill="#EC407A"/>
+                <rect x="10" y="78" width="32" height="32" rx="6" stroke="#D81B60" stroke-width="5"/>
+                <rect x="19" y="87" width="14" height="14" rx="2" fill="#FFD600"/>
+                <rect x="52" y="12" width="8" height="8" rx="2" fill="#D81B60"/>
+                <rect x="64" y="12" width="8" height="8" rx="2" fill="#F48FB1"/>
+                <rect x="52" y="26" width="8" height="8" rx="2" fill="#D81B60"/>
+                <rect x="52" y="40" width="18" height="8" rx="2" fill="#D81B60"/>
+                <rect x="12" y="54" width="12" height="8" rx="2" fill="#D81B60"/>
+                <rect x="30" y="54" width="8" height="14" rx="2" fill="#EC407A"/>
+                <rect x="48" y="54" width="24" height="24" rx="6" fill="#D81B60"/>
+                <circle cx="60" cy="66" r="6" fill="#FFD600"/>
+                <rect x="80" y="54" width="10" height="10" rx="2" fill="#D81B60"/>
+                <rect x="96" y="54" width="12" height="8" rx="2" fill="#F48FB1"/>
+                <rect x="80" y="72" width="8" height="14" rx="2" fill="#D81B60"/>
+                <rect x="94" y="70" width="14" height="14" rx="3" fill="#FFD600"/>
+                <rect x="52" y="88" width="10" height="10" rx="2" fill="#D81B60"/>
+                <rect x="66" y="96" width="14" height="12" rx="2" fill="#EC407A"/>
+                <rect x="86" y="92" width="22" height="16" rx="3" fill="#D81B60"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-base font-extrabold text-brand">مختار النواري</p>
+              <p class="text-xs font-bold text-slate-500 mt-1" dir="ltr">${ACCOUNT_NUMBER}</p>
+            </div>
+            <button onclick="copyAccountNumber()" class="w-full py-3 rounded-2xl bg-brand text-white text-sm font-bold hover:bg-brand-dark transition active:scale-95">نسخ رقم الحساب</button>
+          </div>
+        `;
+      } else {
+        const configs = {
+          send: { title: 'إرسال أموال', label: 'رقم الحساب أو اسم المستلم', ph: 'مثال: 771 204 331', btn: 'إرسال الآن', cls: 'bg-brand hover:bg-brand-dark' },
+          bill: { title: 'سداد فواتير', label: 'نوع الفاتورة / رقم المشترك', ph: 'مثال: فاتورة الإنترنت', btn: 'سداد الفاتورة', cls: 'bg-amber-500 hover:bg-amber-600' },
+          deposit: { title: 'إيداع رصيد', label: 'مصدر الإيداع', ph: 'مثال: وكيل معتمد', btn: 'تأكيد الإيداع', cls: 'bg-emerald-600 hover:bg-emerald-700' },
+          withdraw: { title: 'سحب نقدي', label: 'نقطة السحب / اسم الوكيل', ph: 'مثال: وكيل النواري', btn: 'تأكيد السحب', cls: 'bg-rose-600 hover:bg-rose-700' }
+        };
+        const cfg = configs[type];
+        title.textContent = cfg.title;
+        body.innerHTML = `
+          <form onsubmit="submitTransaction(event, '${type}')" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">${cfg.label}</label>
+              <input id="tx-target" type="text" required value="${prefill}" placeholder="${cfg.ph}" class="w-full px-4 py-3 rounded-2xl bg-surface border border-pink-200 text-sm focus:outline-none focus:border-brand" />
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">المبلغ</label>
+                <input id="tx-amount" type="number" step="0.01" min="1" required placeholder="0.00" class="w-full px-4 py-3 rounded-2xl bg-surface border border-pink-200 text-sm font-bold focus:outline-none focus:border-brand" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">العملة</label>
+                <select id="tx-currency" class="w-full px-3 py-3 rounded-2xl bg-surface border border-pink-200 text-sm font-bold focus:outline-none focus:border-brand">
+                  <option value="YER" ${state.currency === 'YER' ? 'selected' : ''}>يمني</option>
+                  <option value="SAR" ${state.currency === 'SAR' ? 'selected' : ''}>سعودي</option>
+                  <option value="USD" ${state.currency === 'USD' ? 'selected' : ''}>دولار</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl text-white text-sm font-bold shadow-md transition active:scale-95 ${cfg.cls}">${cfg.btn}</button>
+          </form>
+        `;
+      }
+      overlay.classList.remove('hidden');
+    }
+
+    function submitTransaction(e, type) {
+      e.preventDefault();
+      const target = document.getElementById('tx-target').value.trim();
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const currency = document.getElementById('tx-currency').value;
+      if (!target || isNaN(amount) || amount <= 0) return;
+
+      const amountInYER = convertToYER(amount, currency);
+      const isIncoming = type === 'deposit';
+
+      if (!isIncoming && amountInYER > state.baseBalanceYER) {
+        showToast('الرصيد غير كافٍ لإتمام العملية', 'error');
+        return;
+      }
+
+      state.baseBalanceYER = isIncoming
+        ? state.baseBalanceYER + amountInYER
+        : state.baseBalanceYER - amountInYER;
+
+      const titles = {
+        send: `تحويل إلى ${target}`,
+        bill: `سداد: ${target}`,
+        deposit: `إيداع من ${target}`,
+        withdraw: `سحب عبر ${target}`
+      };
+
+      state.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        type,
+        title: titles[type] || target,
+        subtitle: 'تمت العملية بنجاح',
+        amount,
+        currency,
+        date: 'الآن',
+        isIncoming
+      });
+
+      saveState();
+      renderAll();
+      closeModal();
+      showToast('تم تنفيذ العملية وتحديث الرصيد بنجاح');
+    }
+
+    // ================= PWA MANIFEST, SERVICE WORKER & INSTALL =================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      const iconUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23D81B60'/%3E%3Ccircle cx='75' cy='109' r='44' fill='%23EC407A'/%3E%3Ccircle cx='100' cy='69' r='38' fill='%23FFD600'/%3E%3Ccircle cx='121' cy='121' r='38' fill='%23F48FB1'/%3E%3Ccircle cx='150' cy='69' r='12' fill='%23FFD600'/%3E%3C/svg%3E";
+
+      const manifest = {
+        name: 'محفظتي - مختار النواري',
+        short_name: 'محفظتي',
+        start_url: '.',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#D81B60',
+        theme_color: '#D81B60',
+        lang: 'ar',
+        dir: 'rtl',
+        icons: [
+          { src: iconUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator) {
+        try {
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (e) {}
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    }
+
+    function openInstallFlow() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+        return;
+      }
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = 'تثبيت التطبيق على الهاتف';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+          <div class="bg-surface rounded-2xl p-3.5 border border-pink-100">
+            <p class="font-extrabold text-brand mb-1">📱 Android (Chrome):</p>
+            <p class="text-xs">اضغط القائمة <strong>(⋮)</strong> أعلى المتصفح ← <strong>الإضافة إلى الشاشة الرئيسية</strong> أو <strong>تثبيت التطبيق</strong>.</p>
+          </div>
+          <div class="bg-surface rounded-2xl p-3.5 border border-pink-100">
+            <p class="font-extrabold text-brand mb-1">🍎 iPhone (Safari):</p>
+            <p class="text-xs">اضغط زر <strong>المشاركة</strong> أسفل الشاشة ← <strong>إضافة إلى الصفحة الرئيسية</strong>.</p>
+          </div>
+          <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-brand text-white text-sm font-bold">حسناً</button>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+    }
+
+    function renderAll() {
+      renderBalance();
+      renderTransactions();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
